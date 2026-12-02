@@ -83,8 +83,9 @@ A typical session on KLC via VS Code:
 2. **Open your project folder** on KLC (`/kellogg/proj/<your-netid>/…`)
 3. **Activate your conda environment** in the integrated terminal:
    ```bash
-   module load mamba/24.3.0
-   source activate /kellogg/proj/<your-netid>/envs/<env-name>
+   eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+   source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
+   mamba activate /kellogg/proj/<your-netid>/envs/<env-name>
    ```
 4. **Edit code** with Copilot suggestions inline
 5. **Run scripts** in the terminal or open Jupyter notebooks via the Jupyter extension

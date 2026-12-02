@@ -101,8 +101,6 @@ The hostname in `Native Ollama API: http://qgpu0202:8234` is the GPU node where 
 Install the Ollama and OpenAI Python clients in a local environment:
 
 ```bash
-module purge
-module load mamba/24.3.0
 eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
 source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
 mamba create --prefix=./env python=3.13 --yes

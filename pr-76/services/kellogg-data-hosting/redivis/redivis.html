@@ -213,6 +213,7 @@ Northwestern University - Home"/>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/when-to-use.html">When to Use KLC Reserve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/gpu-concepts.html">GPU Concepts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/slurm-jobs.html">Submitting SLURM Jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/high-core-scaling.html">Scaling on High-Core Nodes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/gpu-jobs.html">GPU Jobs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/highmem-jobs.html">High-Memory Jobs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/vllm-example.html">vLLM on GPUs</a></li>
@@ -468,9 +469,9 @@ nano<span class="w"> </span>keys/redivis_api.txt
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cp<span class="w"> </span>/kellogg/software/redivis_scripts/sample_sql.py<span class="w"> </span>.
 cp<span class="w"> </span>/kellogg/software/redivis_scripts/nu_author_openalex.sql<span class="w"> </span>.
 
-module<span class="w"> </span>load<span class="w"> </span>mamba/24.3.0
-<span class="nb">source</span><span class="w"> </span>/hpc/software/mamba/24.3.0/etc/profile.d/conda.sh
-conda<span class="w"> </span>activate<span class="w"> </span>/kellogg/software/envs/redivis_env
+<span class="nb">eval</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="s1">'/hpc/software/mamba/24.3.0/bin/conda'</span><span class="w"> </span><span class="s1">'shell.bash'</span><span class="w"> </span><span class="s1">'hook'</span><span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="k">)</span><span class="s2">"</span>
+<span class="nb">source</span><span class="w"> </span><span class="s2">"/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"</span>
+mamba<span class="w"> </span>activate<span class="w"> </span>/kellogg/software/envs/redivis_env
 python<span class="w"> </span>sample_sql.py
 </pre></div>
 </div>

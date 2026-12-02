@@ -202,11 +202,10 @@ Use the hostname and port from your log (here, `qgpu0202` and `8001`) when conne
 Install the OpenAI Python client in a local environment:
 
 ```bash
-module purge
-module load mamba/24.3.0
-mamba create --prefix=./env openai python=3.13
 eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
-conda activate ./env
+source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
+mamba create --prefix=./env openai python=3.13
+mamba activate ./env
 ```
 
 Save the client script below as `query_vllm.py`, then run a chat test using the hostname and port from the job log:

@@ -10,6 +10,8 @@ For GPU concepts and when a GPU helps, see [GPU Concepts and Options](/services/
 |---|---|---|---|---|---|
 | qhimem0501 | 1 | 64 | 2 TB | ~32 GB | Large in-memory matrices, big panel merges, graph/network analysis |
 
+Parallel CPU jobs that fit in 473 GB belong on the Emerald Rapids nodes (`qnode4043` and `qnode4044`). Request them with `--partition=kellogg` and `--constraint=quest14`. See [High-Core CPU Nodes](high-core-cpu-nodes). Keep `--nodelist=qhimem0501` for jobs that need more than 473 GB.
+
 ## Requesting the High-Memory Node with `--nodelist`
 
 Unlike GPU jobs, where `--gres` lets SLURM pick any available card, there is only one high-memory node, so jobs target it directly with `--nodelist=qhimem0501`:
@@ -39,10 +41,9 @@ Request only the memory you need with `--mem`. Since other jobs may share the no
 #SBATCH --time=04:00:00
 #SBATCH --output=/kellogg/proj/<your-netid>/slurm-output/slurm-%j.out
 
-module purge all
-module use --append /kellogg/software/Modules/modulefiles
-module load mamba/24.3.0
-source activate /kellogg/proj/<your-netid>/envs/my-highmem-env
+eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
+mamba activate /kellogg/proj/<your-netid>/envs/my-highmem-env
 
 python similarity_matrix.py
 ```

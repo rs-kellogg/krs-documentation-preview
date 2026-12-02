@@ -84,11 +84,11 @@ When the workflow is proven and you need more GPUs than Kellogg Reserve can prov
 
 **Why KLC main falls short:** Each user is limited to 24 cores at normal priority across all KLC nodes, and memory is shared — another user's process can consume RAM you expected to use.
 
-**What to request:** A batch job with `--ntasks` up to the node capacity and `--mem` set to your expected peak plus headroom (~110%).
+**What to request:** For up to 128 cores and up to 473 GB, add `--constraint=quest14`. For more than 473 GB, pin the job with `--nodelist=qhimem0501`. Set `--ntasks` up to the node capacity and `--mem` to your expected peak plus headroom (~110%).
 
-**Example:** A finance researcher bootstraps a simulation across 48 cores on a high-memory Reserve node instead of throttling to the 24-core login limit.
+**Example:** A finance researcher bootstraps a simulation across 48 cores on an Emerald Rapids node (`--constraint=quest14`) instead of throttling to the 24-core login limit. [Scaling on High-Core Nodes](high-core-scaling) shows the matching thread, worker, and job-array submissions.
 
-**How-to:** [Submitting SLURM Jobs](slurm-jobs) · [High-Memory Jobs](highmem-jobs)
+**How-to:** [High-Core CPU Nodes](high-core-cpu-nodes) · [Scaling on High-Core Nodes](high-core-scaling) · [High-Memory Jobs](highmem-jobs)
 
 ---
 
@@ -126,11 +126,11 @@ When the workflow is proven and you need more GPUs than Kellogg Reserve can prov
 
 **Why KLC main falls short:** Running dozens of processes manually on a shared node is slow, hard to monitor, and competes with other users.
 
-**What to request:** A SLURM **job array** — one script, many tasks indexed by `$SLURM_ARRAY_TASK_ID`.
+**What to request:** A SLURM **job array** — one script, many tasks indexed by `$SLURM_ARRAY_TASK_ID`. Independent tasks belong in an array. A single multi-core job is for threads or workers that share one allocation.
 
 **Example:** A researcher classifies 200 10-K filings in parallel with `#SBATCH --array=1-200`, each task reading one file ID from the array index.
 
-**How-to:** [Submitting SLURM Jobs](slurm-jobs) (Job Arrays section)
+**How-to:** [Submitting SLURM Jobs](slurm-jobs) (Job Arrays section) · [Scaling on High-Core Nodes](high-core-scaling)
 
 ---
 
@@ -139,7 +139,8 @@ When the workflow is proven and you need more GPUs than Kellogg Reserve can prov
 - [Kellogg Linux Cluster Reserve](/services/klc-reserve/klc-reserve) — overview and first-job path
 - [Submitting SLURM Jobs](slurm-jobs) — batch scripts and job arrays
 - [GPU Jobs](gpu-jobs) — GPU requests on the `kellogg` partition
-- [High-Memory Jobs](highmem-jobs) — case studies for high-memory workloads
+- [High-Core CPU Nodes](high-core-cpu-nodes) — 128-core Emerald Rapids nodes, up to 473 GB
+- [High-Memory Jobs](highmem-jobs) — case studies for jobs above 473 GB
 - [Launching Jobs on KLC](/services/klc/user-guide/klc-software) — scripts, logging, and `tmux` on KLC main
 
 The [AI Inference Using KLC Reserve](https://rs-kellogg.github.io/krs-intro-klc-reserve/) workshop (October 2026) makes this choice on one research task:

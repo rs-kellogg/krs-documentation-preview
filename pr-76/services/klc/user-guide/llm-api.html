@@ -213,6 +213,7 @@ Northwestern University - Home"/>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/when-to-use.html">When to Use KLC Reserve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/gpu-concepts.html">GPU Concepts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/slurm-jobs.html">Submitting SLURM Jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/high-core-scaling.html">Scaling on High-Core Nodes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/gpu-jobs.html">GPU Jobs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/highmem-jobs.html">High-Memory Jobs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/vllm-example.html">vLLM on GPUs</a></li>
@@ -441,9 +442,10 @@ Northwestern University - Home"/>
 <section id="set-up-a-python-environment">
 <h3>1. Set Up a Python Environment<a class="headerlink" href="#set-up-a-python-environment" title="Link to this heading">#</a></h3>
 <p>Create an isolated environment in your project directory. See <a class="reference internal" href="klc-conda.html"><span class="doc std std-doc">Conda Environments on KLC</span></a>.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>module<span class="w"> </span>load<span class="w"> </span>mamba/24.3.0
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">eval</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="s1">'/hpc/software/mamba/24.3.0/bin/conda'</span><span class="w"> </span><span class="s1">'shell.bash'</span><span class="w"> </span><span class="s1">'hook'</span><span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="k">)</span><span class="s2">"</span>
+<span class="nb">source</span><span class="w"> </span><span class="s2">"/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"</span>
 mamba<span class="w"> </span>create<span class="w"> </span>-p<span class="w"> </span>/kellogg/proj/&lt;your-netid&gt;/envs/llm-api<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.11
-<span class="nb">source</span><span class="w"> </span>activate<span class="w"> </span>/kellogg/proj/&lt;your-netid&gt;/envs/llm-api
+mamba<span class="w"> </span>activate<span class="w"> </span>/kellogg/proj/&lt;your-netid&gt;/envs/llm-api
 pip<span class="w"> </span>install<span class="w"> </span>openai<span class="w"> </span>python-dotenv<span class="w">    </span><span class="c1"># or anthropic, google-generativeai, etc.</span>
 </pre></div>
 </div>

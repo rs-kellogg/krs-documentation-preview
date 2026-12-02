@@ -33,7 +33,7 @@ KLC User Guide
 :::{grid-item-card} Need a GPU or exclusive resources?
 :shadow: sm
 
-KLC Reserve lets you use the SLURM job scheduler to reserve resources beyond what shared KLC main nodes provide — more than 24 cores on a single node, high-memory nodes, GPU nodes, or job arrays.
+KLC Reserve lets you use the SLURM job scheduler to reserve resources beyond what shared KLC main nodes provide — more than 24 cores on a single node, 128-core Emerald Rapids nodes, high-memory nodes, GPU nodes, or job arrays.
 
 ```{button-ref} /services/klc-reserve/klc-reserve
 :color: secondary
@@ -45,7 +45,7 @@ KLC Reserve
 
 ## KLC and KLC Reserve
 
-KLC Reserve uses the same Northwestern NetID, KLC account, and Kellogg file systems as standard KLC login access. Reserve is where you submit SLURM jobs to the `kellogg` partition from any KLC node to access a KLC GPU node, high memory node, or full-node core counts that are not available on shared login nodes.
+KLC Reserve uses the same Northwestern NetID, KLC account, and Kellogg file systems as standard KLC login access. Reserve is where you submit SLURM jobs to the `kellogg` partition from any KLC node to access a GPU node, the 128-core Emerald Rapids CPU nodes, or a high-memory node.
 
 For the decision between direct login and scheduled jobs, see [When to Use KLC Reserve](/services/klc-reserve/when-to-use). For Reserve overview, resource specs, and your first submission, see [Kellogg Linux Cluster Reserve](/services/klc-reserve/klc-reserve).
 

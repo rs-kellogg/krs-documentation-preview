@@ -25,7 +25,7 @@ KLC uses Environment Modules to give users access to the software installed on K
   module load stata/17
   ```
 
-  For Python, load `mamba/24.3.0` and activate a conda environment instead of a Python module — see [Conda Environments on KLC](klc-conda.md).
+  For Python, initialize `mamba` and activate a conda environment instead of a Python module — see [Conda Environments on KLC](klc-conda.md).
 
   For a Stata do-file, a bash script, or the Stata GUI, see [Running Stata and Bash Jobs](klc-stata.md).
 
@@ -54,11 +54,13 @@ After you log into a KLC node and activate your environment, run your script at 
 
 ```bash
 cd /kellogg/proj/your-netid/project
-source activate /kellogg/proj/your-netid/envs/my-project
+eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
+mamba activate /kellogg/proj/your-netid/envs/my-project
 python my_analysis.py
 ```
 
-The same pattern works for R, Stata, or any command-line tool. VS Code Remote SSH and OnDemand integrated terminals behave the same way — they run on the KLC node you connected to.
+Run an R or Stata script the same way after `module load R/4.5.1` or `module load stata/17`. VS Code Remote SSH and OnDemand integrated terminals behave the same way — they run on the KLC node you connected to.
 
 ## Capture Logs (Same Idea as SLURM `--output`)
 

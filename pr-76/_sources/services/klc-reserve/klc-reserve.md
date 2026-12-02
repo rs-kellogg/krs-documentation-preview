@@ -27,6 +27,7 @@ The [AI Inference Using KLC Reserve](https://rs-kellogg.github.io/krs-intro-klc-
 | GPU — H100 | 2 | 64 cores, 1 TB RAM, 4 × 80 GB GPUs per node | Large-scale LLM training/inference, deep learning |
 | GPU — A100 | 1 | 64 cores, 2 TB RAM, 1 × 80 GB GPU per node | GPU-accelerated ML training and inference |
 | GPU — L40S | 1 | 64 cores, 2 × 48 GB GPUs per node | LLM inference, rendering, general GPU workloads |
+| High-core CPU (Emerald Rapids) | 2 | 128 cores, 503 GB RAM (473 GB requestable), no GPU | Parallel CPU jobs that fit in 473 GB |
 | High-memory CPU | 1 | 64 cores, 2 TB RAM | Very large in-memory datasets, parallel CPU jobs |
 
 Check the **KLC Slurm Node Availability** table on [KLC Node Resources](/services/klc-node-resources) for current GPU and high-memory capacity. Contact [rs@kellogg.northwestern.edu](mailto:rs@kellogg.northwestern.edu) for capacity planning questions.
@@ -61,6 +62,8 @@ Run `groups` after logging into any KLC node to see the SLURM allocation names y
 
 For GPU jobs, add `--gres=gpu:1` (or a specific card type). See [GPU Jobs](gpu-jobs).
 
+For parallel CPU jobs on the Emerald Rapids nodes, add `--constraint=quest14`. See [High-Core CPU Nodes](high-core-cpu-nodes).
+
 For large in-memory CPU jobs on the dedicated high-memory node, pin the job with `--nodelist=qhimem0501`. See [High-Memory Jobs](highmem-jobs).
 
 ## Documentation Map
@@ -69,6 +72,8 @@ For large in-memory CPU jobs on the dedicated high-memory node, pin the job with
 |---|---|
 | Decide whether Reserve fits your workload | [When to Use KLC Reserve](when-to-use) |
 | Write and submit CPU batch jobs | [Submitting SLURM Jobs](slurm-jobs) |
+| Request the 128-core Emerald Rapids nodes | [High-Core CPU Nodes](high-core-cpu-nodes) |
+| Compare threads, workers, and job arrays on the 128-core nodes | [Scaling on High-Core Nodes](high-core-scaling) |
 | Request and use GPU nodes | [GPU Jobs](gpu-jobs) |
 | Run a large in-memory CPU job | [High-Memory Jobs](highmem-jobs) |
 | Need more GPUs than Kellogg nodes provide | [GPU Concepts and Options](/services/klc-reserve/gpu-concepts) |
@@ -86,6 +91,7 @@ For large in-memory CPU jobs on the dedicated high-memory node, pin the job with
 When to Use KLC Reserve <when-to-use>
 GPU Concepts <gpu-concepts>
 Submitting SLURM Jobs <slurm-jobs>
+Scaling on High-Core Nodes <high-core-scaling>
 GPU Jobs <gpu-jobs>
 High-Memory Jobs <highmem-jobs>
 vLLM on GPUs <vllm-example>

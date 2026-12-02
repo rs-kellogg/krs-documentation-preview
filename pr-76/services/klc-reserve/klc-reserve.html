@@ -213,6 +213,7 @@ Northwestern University - Home"/>
 <li class="toctree-l2"><a class="reference internal" href="when-to-use.html">When to Use KLC Reserve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="gpu-concepts.html">GPU Concepts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="slurm-jobs.html">Submitting SLURM Jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="high-core-scaling.html">Scaling on High-Core Nodes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="gpu-jobs.html">GPU Jobs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="highmem-jobs.html">High-Memory Jobs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="vllm-example.html">vLLM on GPUs</a></li>
@@ -448,7 +449,12 @@ Northwestern University - Home"/>
 <td><p>64 cores, 2 × 48 GB GPUs per node</p></td>
 <td><p>LLM inference, rendering, general GPU workloads</p></td>
 </tr>
-<tr class="row-odd"><td><p>High-memory CPU</p></td>
+<tr class="row-odd"><td><p>High-core CPU (Emerald Rapids)</p></td>
+<td><p>2</p></td>
+<td><p>128 cores, 503 GB RAM (473 GB requestable), no GPU</p></td>
+<td><p>Parallel CPU jobs that fit in 473 GB</p></td>
+</tr>
+<tr class="row-even"><td><p>High-memory CPU</p></td>
 <td><p>1</p></td>
 <td><p>64 cores, 2 TB RAM</p></td>
 <td><p>Very large in-memory datasets, parallel CPU jobs</p></td>
@@ -484,6 +490,7 @@ Northwestern University - Home"/>
 <li><p><strong>Inspect output</strong> in the log file specified by <code class="docutils literal notranslate"><span class="pre">#SBATCH</span> <span class="pre">--output</span></code>.</p></li>
 </ol>
 <p>For GPU jobs, add <code class="docutils literal notranslate"><span class="pre">--gres=gpu:1</span></code> (or a specific card type). See <a class="reference internal" href="gpu-jobs.html"><span class="doc std std-doc">GPU Jobs</span></a>.</p>
+<p>For parallel CPU jobs on the Emerald Rapids nodes, add <code class="docutils literal notranslate"><span class="pre">--constraint=quest14</span></code>. See <a class="reference internal" href="slurm-jobs.html#high-core-cpu-nodes"><span class="std std-ref">High-Core CPU Nodes</span></a>.</p>
 <p>For large in-memory CPU jobs on the dedicated high-memory node, pin the job with <code class="docutils literal notranslate"><span class="pre">--nodelist=qhimem0501</span></code>. See <a class="reference internal" href="highmem-jobs.html"><span class="doc std std-doc">High-Memory Jobs</span></a>.</p>
 </section>
 <section id="documentation-map">
@@ -500,6 +507,12 @@ Northwestern University - Home"/>
 </tr>
 <tr class="row-odd"><td><p>Write and submit CPU batch jobs</p></td>
 <td><p><a class="reference internal" href="slurm-jobs.html"><span class="doc std std-doc">Submitting SLURM Jobs</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Request the 128-core Emerald Rapids nodes</p></td>
+<td><p><a class="reference internal" href="slurm-jobs.html#high-core-cpu-nodes"><span class="std std-ref">High-Core CPU Nodes</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Compare threads, workers, and job arrays on the 128-core nodes</p></td>
+<td><p><a class="reference internal" href="high-core-scaling.html"><span class="doc std std-doc">Scaling on High-Core Nodes</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p>Request and use GPU nodes</p></td>
 <td><p><a class="reference internal" href="gpu-jobs.html"><span class="doc std std-doc">GPU Jobs</span></a></p></td>

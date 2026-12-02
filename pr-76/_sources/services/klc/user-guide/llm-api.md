@@ -36,9 +36,10 @@ Northwestern does not currently offer an approved institutional LLM API (such as
 Create an isolated environment in your project directory. See [Conda Environments on KLC](klc-conda).
 
 ```bash
-module load mamba/24.3.0
+eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
 mamba create -p /kellogg/proj/<your-netid>/envs/llm-api python=3.11
-source activate /kellogg/proj/<your-netid>/envs/llm-api
+mamba activate /kellogg/proj/<your-netid>/envs/llm-api
 pip install openai python-dotenv    # or anthropic, google-generativeai, etc.
 ```
 

@@ -62,8 +62,9 @@ KRS maintains a shared conda environment on KLC with the `wrds` package pre-inst
 :sync: python
 
 ```bash
-module load mamba/24.3.0
-source activate /kellogg/software/envs/wrds25_env
+eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
+mamba activate /kellogg/software/envs/wrds25_env
 ```
 
 You can also install the package into your own environment:

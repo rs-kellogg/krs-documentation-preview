@@ -213,6 +213,7 @@ Northwestern University - Home"/>
 <li class="toctree-l2"><a class="reference internal" href="../../services/klc-reserve/when-to-use.html">When to Use KLC Reserve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../services/klc-reserve/gpu-concepts.html">GPU Concepts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../services/klc-reserve/slurm-jobs.html">Submitting SLURM Jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../services/klc-reserve/high-core-scaling.html">Scaling on High-Core Nodes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../services/klc-reserve/gpu-jobs.html">GPU Jobs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../services/klc-reserve/highmem-jobs.html">High-Memory Jobs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../services/klc-reserve/vllm-example.html">vLLM on GPUs</a></li>
@@ -444,7 +445,10 @@ Northwestern University - Home"/>
 <tr class="row-even"><td><p>GPU — L40S</p></td>
 <td><p>LLM inference, rendering, general GPU workloads</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../../services/klc-reserve/highmem-jobs.html"><span class="doc std std-doc">High-memory CPU</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../../services/klc-reserve/slurm-jobs.html#high-core-cpu-nodes"><span class="std std-ref">High-core CPU (Emerald Rapids)</span></a></p></td>
+<td><p>Parallel CPU jobs, up to 128 cores and 473 GB</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../../services/klc-reserve/highmem-jobs.html"><span class="doc std std-doc">High-memory CPU</span></a></p></td>
 <td><p>Very large in-memory datasets, parallel batch jobs</p></td>
 </tr>
 </tbody>
@@ -513,9 +517,10 @@ Northwestern University - Home"/>
 <section id="step-4-set-up-a-python-or-r-environment">
 <h3>Step 4 — Set Up a Python or R Environment<a class="headerlink" href="#step-4-set-up-a-python-or-r-environment" title="Link to this heading">#</a></h3>
 <p>KLC uses <code class="docutils literal notranslate"><span class="pre">mamba</span></code> (a faster version of <code class="docutils literal notranslate"><span class="pre">conda</span></code>) to manage software environments. Create an isolated environment in your project directory:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>module<span class="w"> </span>load<span class="w"> </span>mamba/24.3.0
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">eval</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="s1">'/hpc/software/mamba/24.3.0/bin/conda'</span><span class="w"> </span><span class="s1">'shell.bash'</span><span class="w"> </span><span class="s1">'hook'</span><span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="k">)</span><span class="s2">"</span>
+<span class="nb">source</span><span class="w"> </span><span class="s2">"/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"</span>
 mamba<span class="w"> </span>create<span class="w"> </span>-p<span class="w"> </span>/kellogg/proj/your-netid/envs/my-project<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.11
-<span class="nb">source</span><span class="w"> </span>activate<span class="w"> </span>/kellogg/proj/your-netid/envs/my-project
+mamba<span class="w"> </span>activate<span class="w"> </span>/kellogg/proj/your-netid/envs/my-project
 mamba<span class="w"> </span>install<span class="w"> </span>pandas<span class="w"> </span>numpy<span class="w"> </span>matplotlib
 </pre></div>
 </div>
@@ -543,7 +548,7 @@ python<span class="w"> </span>my_analysis.py<span class="w"> </span><span class=
 <ul class="simple">
 <li><p><strong>Stay within the 24-core limit</strong> per user across all KLC nodes. For jobs that should survive a disconnect, use <code class="docutils literal notranslate"><span class="pre">tmux</span></code> and save output to a log file — see <a class="reference internal" href="../../services/klc/user-guide/klc-software.html"><span class="doc std std-doc">Launching Jobs</span></a>.</p></li>
 <li><p><strong>Use your project directory for data and environments</strong>, not your home directory.</p></li>
-<li><p><strong>Load software with <code class="docutils literal notranslate"><span class="pre">module</span> <span class="pre">load</span></code></strong> before using R or Stata: <code class="docutils literal notranslate"><span class="pre">module</span> <span class="pre">load</span> <span class="pre">R/4.5.1</span></code>, <code class="docutils literal notranslate"><span class="pre">module</span> <span class="pre">load</span> <span class="pre">stata/17</span></code>. For Python, load <code class="docutils literal notranslate"><span class="pre">mamba/24.3.0</span></code> and activate a conda environment — see Step 4 above.</p></li>
+<li><p><strong>Load software with <code class="docutils literal notranslate"><span class="pre">module</span> <span class="pre">load</span></code></strong> before using R or Stata: <code class="docutils literal notranslate"><span class="pre">module</span> <span class="pre">load</span> <span class="pre">R/4.5.1</span></code>, <code class="docutils literal notranslate"><span class="pre">module</span> <span class="pre">load</span> <span class="pre">stata/17</span></code>. For Python, initialize <code class="docutils literal notranslate"><span class="pre">mamba</span></code> and activate a conda environment — see Step 4 above.</p></li>
 <li><p><strong>Check memory usage</strong> before starting large jobs: <code class="docutils literal notranslate"><span class="pre">module</span> <span class="pre">load</span> <span class="pre">glances</span> <span class="pre">&amp;&amp;</span> <span class="pre">glances</span></code> shows all users’ CPU and memory in real time.</p></li>
 </ul>
 </section>

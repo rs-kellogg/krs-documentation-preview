@@ -45,10 +45,9 @@ Request multiple GPUs on one node (meaningful on L40S and H100 nodes, which have
 #SBATCH --mem=40G
 #SBATCH --output=/kellogg/proj/<your-netid>/slurm-output/slurm-%j.out
 
-module purge all
-module use --append /kellogg/software/Modules/modulefiles
-module load mamba/24.3.0
-source activate /kellogg/proj/<your-netid>/envs/my-gpu-env
+eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
+mamba activate /kellogg/proj/<your-netid>/envs/my-gpu-env
 
 python train.py
 ```
@@ -166,6 +165,7 @@ Test and debug your GPU workflow on `kellogg` first. When the workflow is proven
 ## Further Reading
 
 - [Submitting SLURM Jobs](slurm-jobs) — batch scripts, job arrays, monitoring
+- [High-Core CPU Nodes](high-core-cpu-nodes) — 128-core Emerald Rapids nodes (`qnode4043`, `qnode4044`)
 - [High-Memory Jobs](highmem-jobs) — host-RAM-bound CPU work on `qhimem0501`
 - [When to Use KLC Reserve](when-to-use) — case studies for GPU workloads
 - [Quest GPU documentation](https://rcdsdocs.it.northwestern.edu/systems/quest/user-guide/gpu/gpu.html)

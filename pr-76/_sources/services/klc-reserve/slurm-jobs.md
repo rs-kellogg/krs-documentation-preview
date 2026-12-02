@@ -2,7 +2,7 @@
 
 KLC Reserve jobs run on the **`kellogg` SLURM partition**. You submit a shell script that declares the resources your job needs; SLURM schedules the job and runs it on dedicated nodes whether you remain logged in or not. This page covers how to write, submit, monitor, and tune batch and interactive SLURM jobs.
 
-For the decision between interactive login work and scheduled jobs, see [When to Use KLC Reserve](when-to-use). For GPU-specific requests, see [GPU Jobs](gpu-jobs). For the dedicated high-memory CPU node, see [High-Memory Jobs](highmem-jobs). For comprehensive SLURM reference, see the [Quest SLURM documentation](https://rcdsdocs.it.northwestern.edu/systems/quest/user-guide/slurm/slurm.html).
+For the decision between interactive login work and scheduled jobs, see [When to Use KLC Reserve](when-to-use). For GPU-specific requests, see [GPU Jobs](gpu-jobs). For the 128-core Emerald Rapids nodes, see [High-Core CPU Nodes](high-core-cpu-nodes). For the dedicated high-memory CPU node, see [High-Memory Jobs](highmem-jobs). For comprehensive SLURM reference, see the [Quest SLURM documentation](https://rcdsdocs.it.northwestern.edu/systems/quest/user-guide/slurm/slurm.html).
 
 ## Prerequisites
 
@@ -25,11 +25,10 @@ Save this as `myjob.sh`:
 #SBATCH --time=04:00:00                      ## Wall time limit HH:MM:SS
 #SBATCH --output=logs/slurm-%j.out           ## stdout/stderr; %j = job ID
 
-## Load software
-module purge
-module use --append /kellogg/software/Modules/modulefiles
-module load mamba/24.3.0
-source activate /kellogg/proj/<your-netid>/envs/my-env
+## Initialize mamba
+eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
+mamba activate /kellogg/proj/<your-netid>/envs/my-env
 
 ## Run your code
 cd /kellogg/proj/<your-netid>/project
@@ -71,6 +70,7 @@ Request `--mem` explicitly when your job needs more than the per-core default.
 | `--time` | Maximum wall time; job is killed if it exceeds this |
 | `--output` | File for stdout and stderr (`%j` = job ID) |
 | `--gres=gpu:1` | Request one GPU (for GPU jobs; see [GPU Jobs](gpu-jobs)) |
+| `--constraint=quest14` | Either Emerald Rapids node; see [High-Core CPU Nodes](high-core-cpu-nodes) |
 
 ```{warning}
 `--ntasks` without `--nodes=1` can spread cores across multiple machines. Unless your code uses MPI, always pair `--ntasks` with `--nodes=1`.
@@ -78,6 +78,36 @@ Request `--mem` explicitly when your job needs more than the per-core default.
 
 ```{note}
 Run `groups` after logging into any KLC node to see the SLURM account names you belong to. Contact [rs@kellogg.northwestern.edu](mailto:rs@kellogg.northwestern.edu) if your jobs fail to submit.
+```
+
+(high-core-cpu-nodes)=
+## High-Core CPU Nodes
+
+`qnode4043` and `qnode4044` are Intel Xeon Emerald Rapids nodes for parallel CPU jobs. Each node has 128 cores (one thread per core) and 503 GB of RAM, and no GPU. A job can request at most 473 GB. Add `--constraint=quest14` and SLURM chooses either node.
+
+| Node | Count | CPUs | Host RAM | RAM per core | GPUs | Feature |
+|---|---|---|---|---|---|---|
+| `qnode4043`, `qnode4044` | 2 | 128 | 503 GB | ~4 GB | None | `quest14` |
+
+Other jobs may share a node. 30 GB of RAM is reserved for the operating system and GPFS, so request only the cores and memory the job needs and keep `--mem` at or below 473 GB. A 128-core job that omits `--mem` receives the partition default of 3 GB per core (384 GB), which fits on these nodes.
+
+Add these directives to the batch script above:
+
+```bash
+#SBATCH --constraint=quest14    # either Emerald Rapids node
+#SBATCH --nodes=1
+#SBATCH --ntasks=32             # up to 128; increase only if your code parallelizes
+#SBATCH --mem=128G              # at most 473G
+```
+
+Jobs that need more than 473 GB belong on the high-memory node. See [High-Memory Jobs](highmem-jobs).
+
+```{warning}
+These nodes have no GPUs. A job that sets both `--constraint=quest14` and `--gres` stays pending, because no node can satisfy both requests.
+```
+
+```{note}
+`--ntasks` counts tasks SLURM launches. It does not, by itself, give one process extra threads. A threaded program needs `--ntasks=1` and `--cpus-per-task` set to the thread count. See [Scaling on High-Core Nodes](high-core-scaling).
 ```
 
 ## Interactive Sessions
@@ -163,10 +193,9 @@ Run the same script on many inputs with a **job array**. Each task receives a un
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/job-%A_%a.out       ## %A = array job ID, %a = task index
 
-module purge
-module use --append /kellogg/software/Modules/modulefiles
-module load mamba/24.3.0
-source activate /kellogg/proj/<your-netid>/envs/my-env
+eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
+mamba activate /kellogg/proj/<your-netid>/envs/my-env
 
 INPUT_FILE=/kellogg/proj/<your-netid>/data/input_${SLURM_ARRAY_TASK_ID}.csv
 
@@ -225,6 +254,8 @@ scancel <job-id>
 - [Launching Jobs on KLC](/services/klc/user-guide/klc-software) — capture interactive logs with `tee` (equivalent to `#SBATCH --output` on KLC main)
 - [Using tmux](/services/klc/user-guide/klc-tmux) — keeping interactive sessions alive on KLC main
 - [GPU Jobs](gpu-jobs) — GPU requests on the `kellogg` partition
+- [High-Core CPU Nodes](high-core-cpu-nodes) — 128-core Emerald Rapids nodes (`qnode4043`, `qnode4044`)
+- [Scaling on High-Core Nodes](high-core-scaling) — threads, workers, and job arrays on the Emerald Rapids nodes
 - [High-Memory Jobs](highmem-jobs) — dedicated high-memory CPU node (`qhimem0501`)
 - [KLC Reserve overview](/services/klc-reserve/klc-reserve) — available hardware
 

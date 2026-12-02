@@ -213,6 +213,7 @@ Northwestern University - Home"/>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/when-to-use.html">When to Use KLC Reserve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/gpu-concepts.html">GPU Concepts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/slurm-jobs.html">Submitting SLURM Jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/high-core-scaling.html">Scaling on High-Core Nodes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/gpu-jobs.html">GPU Jobs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/highmem-jobs.html">High-Memory Jobs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../klc-reserve/vllm-example.html">vLLM on GPUs</a></li>
@@ -485,8 +486,9 @@ This allows you to type a short, memorable word instead of the entire line.</p>
 <h2>Check Memory with <code class="docutils literal notranslate"><span class="pre">glances</span></code><a class="headerlink" href="#check-memory-with-glances" title="Link to this heading">#</a></h2>
 <p>You can also check your CPU and memory usage with <code class="docutils literal notranslate"><span class="pre">glances</span></code>.  The <code class="docutils literal notranslate"><span class="pre">glances</span></code> utility is easy-to-read, real-time dashboard that shows your system’s CPU, memory, and running processes all at once.
 To use this tool on KLC, load the shared environment.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>module<span class="w"> </span>load<span class="w"> </span>mamba/24.3.0
-<span class="nb">source</span><span class="w"> </span>activate<span class="w"> </span>/kellogg/software/envs/glances_env
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">eval</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="s1">'/hpc/software/mamba/24.3.0/bin/conda'</span><span class="w"> </span><span class="s1">'shell.bash'</span><span class="w"> </span><span class="s1">'hook'</span><span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="k">)</span><span class="s2">"</span>
+<span class="nb">source</span><span class="w"> </span><span class="s2">"/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"</span>
+mamba<span class="w"> </span>activate<span class="w"> </span>/kellogg/software/envs/glances_env
 glances
 </pre></div>
 </div>
@@ -529,8 +531,9 @@ tmux<span class="w"> </span>new<span class="w"> </span>-s<span class="w"> </span
 </pre></div>
 </div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># inside the tmux session</span>
-module<span class="w"> </span>load<span class="w"> </span>mamba/24.3.0
-<span class="nb">source</span><span class="w"> </span>activate<span class="w"> </span>/kellogg/software/envs/glances_env
+<span class="nb">eval</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="s1">'/hpc/software/mamba/24.3.0/bin/conda'</span><span class="w"> </span><span class="s1">'shell.bash'</span><span class="w"> </span><span class="s1">'hook'</span><span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="k">)</span><span class="s2">"</span>
+<span class="nb">source</span><span class="w"> </span><span class="s2">"/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"</span>
+mamba<span class="w"> </span>activate<span class="w"> </span>/kellogg/software/envs/glances_env
 <span class="c1"># python memory_monitor.py --email &lt;your email&gt; --user-threshold &lt;amount you select&gt; --node-threshold &lt;amount you select&gt;</span>
 python<span class="w"> </span>memory_monitor.py<span class="w"> </span>--email<span class="w"> </span>rs@kellogg.northwestern.edu<span class="w"> </span>--user-threshold<span class="w"> </span><span class="m">400</span>.0<span class="w"> </span>--node-threshold<span class="w"> </span><span class="m">200</span>.0
 </pre></div>

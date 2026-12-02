@@ -34,6 +34,7 @@ All nodes share the same file systems, so a file saved on one node is accessible
 | GPU — H100 | Large-scale LLM training and inference, deep learning |
 | GPU — A100 | GPU-accelerated computation, ML training |
 | GPU — L40S | LLM inference, rendering, general GPU workloads |
+| [High-core CPU (Emerald Rapids)](high-core-cpu-nodes) | Parallel CPU jobs, up to 128 cores and 473 GB |
 | [High-memory CPU](/services/klc-reserve/highmem-jobs) | Very large in-memory datasets, parallel batch jobs |
 
 Jobs are submitted to the `kellogg` SLURM partition and run exclusively on allocated resources for the duration of your job. No additional account setup is needed if you already have KLC access. Full details: [KLC Reserve](/services/klc-reserve/klc-reserve)
@@ -98,9 +99,10 @@ Full details: [KLC Filesystem](/services/klc/user-guide/klc-files)
 KLC uses `mamba` (a faster version of `conda`) to manage software environments. Create an isolated environment in your project directory:
 
 ```bash
-module load mamba/24.3.0
+eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
 mamba create -p /kellogg/proj/your-netid/envs/my-project python=3.11
-source activate /kellogg/proj/your-netid/envs/my-project
+mamba activate /kellogg/proj/your-netid/envs/my-project
 mamba install pandas numpy matplotlib
 ```
 
@@ -130,7 +132,7 @@ Full details: [Launching Jobs](/services/klc/user-guide/klc-software) · [Using 
 
 * **Stay within the 24-core limit** per user across all KLC nodes. For jobs that should survive a disconnect, use `tmux` and save output to a log file — see [Launching Jobs](/services/klc/user-guide/klc-software).
 * **Use your project directory for data and environments**, not your home directory.
-* **Load software with `module load`** before using R or Stata: `module load R/4.5.1`, `module load stata/17`. For Python, load `mamba/24.3.0` and activate a conda environment — see Step 4 above.
+* **Load software with `module load`** before using R or Stata: `module load R/4.5.1`, `module load stata/17`. For Python, initialize `mamba` and activate a conda environment — see Step 4 above.
 * **Check memory usage** before starting large jobs: `module load glances && glances` shows all users' CPU and memory in real time.
 
 ## Where to Go Next

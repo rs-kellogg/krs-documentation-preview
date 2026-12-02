@@ -118,8 +118,9 @@ You can also check your CPU and memory usage with `glances`.  The `glances` util
 To use this tool on KLC, load the shared environment.
 
 ```bash
-module load mamba/24.3.0
-source activate /kellogg/software/envs/glances_env
+eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
+mamba activate /kellogg/software/envs/glances_env
 glances
 ```
 
@@ -171,8 +172,9 @@ tmux new -s memory_monitor
 
 ```bash
 # inside the tmux session
-module load mamba/24.3.0
-source activate /kellogg/software/envs/glances_env
+eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
+mamba activate /kellogg/software/envs/glances_env
 # python memory_monitor.py --email <your email> --user-threshold <amount you select> --node-threshold <amount you select>
 python memory_monitor.py --email rs@kellogg.northwestern.edu --user-threshold 400.0 --node-threshold 200.0
 ```

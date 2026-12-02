@@ -31,22 +31,29 @@ KLC uses the [LMOD module system](https://lmod.readthedocs.io/en/latest/). For a
 
 - Python environment (choose your Python version in the `mamba create` line)
     ```bash
-    module load mamba/24.3.0
+    eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+    source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
     mamba create -p /kellogg/proj/<your_netid>/envs/python_proj python=3.10
     ```
 
 - R environment with optional `dplyr` packages (isolated conda-forge R; for cluster R, use `module load R/4.5.1` instead)
     ```bash
-    module load mamba/24.3.0
+    eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+    source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
     mamba create -p /kellogg/proj/<your_netid>/envs/r_proj -c conda-forge r-base=4.4.0 r-dplyr 
     ```
 
 2. Activate the environment:
 
    ```bash
-   module load mamba/24.3.0
-   source activate /kellogg/proj/<your_netid>/envs/python_proj
+   eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+   source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
+   mamba activate /kellogg/proj/<your_netid>/envs/python_proj
    ```
+
+```{note}
+To make `mamba` available every time you log in to a KLC main node, run `mamba init` after the two commands above.
+```
 
 3. Install packages:
 

@@ -213,6 +213,7 @@ Northwestern University - Home"/>
 <li class="toctree-l2"><a class="reference internal" href="when-to-use.html">When to Use KLC Reserve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="gpu-concepts.html">GPU Concepts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="slurm-jobs.html">Submitting SLURM Jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="high-core-scaling.html">Scaling on High-Core Nodes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="gpu-jobs.html">GPU Jobs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="highmem-jobs.html">High-Memory Jobs</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">vLLM on GPUs</a></li>
@@ -591,11 +592,10 @@ tail<span class="w"> </span>-f<span class="w"> </span>logs/vllm-&lt;job-id&gt;.o
 <section id="query-from-a-login-node">
 <h2>Query From a Login Node<a class="headerlink" href="#query-from-a-login-node" title="Link to this heading">#</a></h2>
 <p>Install the OpenAI Python client in a local environment:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>module<span class="w"> </span>purge
-module<span class="w"> </span>load<span class="w"> </span>mamba/24.3.0
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">eval</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="s1">'/hpc/software/mamba/24.3.0/bin/conda'</span><span class="w"> </span><span class="s1">'shell.bash'</span><span class="w"> </span><span class="s1">'hook'</span><span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="k">)</span><span class="s2">"</span>
+<span class="nb">source</span><span class="w"> </span><span class="s2">"/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"</span>
 mamba<span class="w"> </span>create<span class="w"> </span>--prefix<span class="o">=</span>./env<span class="w"> </span>openai<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.13
-<span class="nb">eval</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="s1">'/hpc/software/mamba/24.3.0/bin/conda'</span><span class="w"> </span><span class="s1">'shell.bash'</span><span class="w"> </span><span class="s1">'hook'</span><span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="k">)</span><span class="s2">"</span>
-conda<span class="w"> </span>activate<span class="w"> </span>./env
+mamba<span class="w"> </span>activate<span class="w"> </span>./env
 </pre></div>
 </div>
 <p>Save the client script below as <code class="docutils literal notranslate"><span class="pre">query_vllm.py</span></code>, then run a chat test using the hostname and port from the job log:</p>

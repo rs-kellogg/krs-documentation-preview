@@ -81,9 +81,9 @@ Sample scripts are available on KLC at `/kellogg/software/redivis_scripts`. Copy
 cp /kellogg/software/redivis_scripts/sample_sql.py .
 cp /kellogg/software/redivis_scripts/nu_author_openalex.sql .
 
-module load mamba/24.3.0
-source /hpc/software/mamba/24.3.0/etc/profile.d/conda.sh
-conda activate /kellogg/software/envs/redivis_env
+eval "$('/hpc/software/mamba/24.3.0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+source "/hpc/software/mamba/24.3.0/etc/profile.d/mamba.sh"
+mamba activate /kellogg/software/envs/redivis_env
 python sample_sql.py
 ```
 
