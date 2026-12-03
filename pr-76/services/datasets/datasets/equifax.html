@@ -394,8 +394,7 @@ Northwestern University - Home"/>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#linking-to-other-datasets">Linking to Other Datasets</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#citing-this-data">Citing This Data</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#team-discussion-not-for-users"><span style="color:red">Team Discussion (not for users)</span></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#publishing-results">Publishing Results</a></li>
 </ul>
             </nav>
         </div>
@@ -425,16 +424,16 @@ Northwestern University - Home"/>
 <td><p>Monthly archives, July 2005 – present</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Geographic scope</strong></p></td>
-<td><p>United States, including territories and military addresses</p></td>
+<td><p>50 states, DC, the five inhabited U.S. territories, the three freely associated states, and military addresses (AA, AE, AP)</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Update frequency</strong></p></td>
-<td><p>Quarterly</p></td>
+<td><p>Monthly</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Unit of observation</strong></p></td>
 <td><p>One account (tradeline) held by one consumer in one monthly archive</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Size</strong></p></td>
-<td><p>~140–150 million rows per month; ~11 GB per month; ~2.5 TiB total</p></td>
+<td><p>~140–150 million rows per month; ~11 GB per month; ~2.75 TB total</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Access platforms</strong></p></td>
 <td><p>KLC, AWS Athena</p></td>
@@ -458,7 +457,8 @@ Northwestern University - Home"/>
 <li><p><strong>Following accounts and consumers through time</strong>: <code class="docutils literal notranslate"><span class="pre">trade_id</span></code> and <code class="docutils literal notranslate"><span class="pre">consumer_id</span></code> link records across monthly archives.</p></li>
 <li><p><strong>Geographic variation</strong>: ZIP code and state of the consumer’s current address.</p></li>
 </ul>
-<p><strong>What it doesn’t have:</strong> names or street addresses, lender identities (only industry codes), interest rates, or measured income (<code class="docutils literal notranslate"><span class="pre">pim_score</span></code> and <code class="docutils literal notranslate"><span class="pre">consumer_income_score</span></code> are Equifax model estimates, not reported income). <span style="color:red; font-weight:bold">[TO CONFIRM: whether the panel is the full Equifax population or a sample]</span></p>
+<p><strong>What it doesn’t have:</strong> names or street addresses, lender identities (only industry codes), interest rates, or measured income (<code class="docutils literal notranslate"><span class="pre">pim_score</span></code> and <code class="docutils literal notranslate"><span class="pre">consumer_income_score</span></code> are Equifax model estimates, not reported income).</p>
+<!-- TODO(KRS): Confirm whether the panel is the full Equifax population or a sample (check the data use agreement or ask Equifax). If a sample, add a Sample row to At a Glance. -->
 </section>
 <section id="access">
 <h2>Access<a class="headerlink" href="#access" title="Link to this heading">#</a></h2>
@@ -560,7 +560,7 @@ R</label><div class="sd-tab-content docutils">
 </div>
 <p>Note the quotes: in Athena, <code class="docutils literal notranslate"><span class="pre">year</span></code> and <code class="docutils literal notranslate"><span class="pre">month</span></code> are strings.</p>
 <p>Athena queries share a <strong>5 TB daily scan budget</strong> across all users of the <code class="docutils literal notranslate"><span class="pre">equifax</span></code> workgroup, including queries submitted through <code class="docutils literal notranslate"><span class="pre">kdcutils</span></code>. The whole table is about 2.75 TB, so a single query rarely exceeds the budget on its own; the limit is reached when one person runs several large queries in a day, or several people work at once. Once the budget is reached, new queries are blocked until it resets.</p>
-<p>Athena counts <strong>data scanned</strong>, not rows returned. A quick look like the example above is cheap: a plain <code class="docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">*</span></code> with <code class="docutils literal notranslate"><span class="pre">LIMIT</span> <span class="pre">10</span></code> stops after 10 rows (about 2 MB scanned in testing). But once a query aggregates, sorts, or joins, <code class="docutils literal notranslate"><span class="pre">LIMIT</span></code> no longer helps, and <code class="docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">*</span></code> makes Athena read all 82 columns of every month the query touches. Two things keep scans small: filtering on <code class="docutils literal notranslate"><span class="pre">year</span></code> and <code class="docutils literal notranslate"><span class="pre">month</span></code>, and naming only the columns you need.</p>
+<p>Athena counts <strong>data scanned</strong>, not rows returned. A quick look like the example above is cheap: a plain <code class="docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">*</span></code> with <code class="docutils literal notranslate"><span class="pre">LIMIT</span> <span class="pre">10</span></code> stops after 10 rows (about 2 MB scanned in testing). But once a query aggregates, sorts, or joins, <code class="docutils literal notranslate"><span class="pre">LIMIT</span></code> no longer helps, and <code class="docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">*</span></code> makes Athena read every column of every month the query touches. Two things keep scans small: filtering on <code class="docutils literal notranslate"><span class="pre">year</span></code> and <code class="docutils literal notranslate"><span class="pre">month</span></code>, and naming only the columns you need.</p>
 <ol class="arabic">
 <li><p><strong>Test in the console.</strong> Check that the fields you need exist and are populated, and run your query on one month with only the columns you need. The console shows data scanned as the query runs; multiply by the number of months to estimate the full query. For queries that link records across months, test on two months or one year instead. Runtime does not scale as neatly as scanning: joins and distinct counts slow down disproportionately as you add months.</p></li>
 <li><p><strong>Run the full query with <code class="docutils literal notranslate"><span class="pre">kdcutils</span></code> from KLC</strong> when you want the results saved on KLC. Save your SQL to a <code class="docutils literal notranslate"><span class="pre">.sql</span></code> file and submit it. Each run adds about 30 seconds for submitting the query and downloading results, so use the console for quick exploratory queries. See the <a class="reference external" href="https://kellogg-shared.s3.us-east-2.amazonaws.com/videos/kdcutils.mp4" target="_blank">kdcutils video <svg version="1.1" width="1.0em" height="1.0em" viewBox="0 0 16 16" aria-hidden="true" style="display: inline-block; vertical-align: middle; fill: currentColor;"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1Z"></path></svg></a>.</p>
@@ -580,11 +580,10 @@ kdcutils<span class="w"> </span>athena<span class="w"> </span>equifax<span class
 <section id="schema">
 <span id="equifax-dictionary"></span><h2>Schema<a class="headerlink" href="#schema" title="Link to this heading">#</a></h2>
 <p>In Athena, the Equifax data is a single table, <code class="docutils literal notranslate"><span class="pre">equifax.equifax</span></code>, partitioned by <code class="docutils literal notranslate"><span class="pre">year</span></code> and <code class="docutils literal notranslate"><span class="pre">month</span></code>. On KLC, the same data is stored as Parquet files under <code class="docutils literal notranslate"><span class="pre">/kellogg/data/equifax/parquet/equifax/year={YYYY}/month={M}/</span></code>, with many files per month. Each row is <strong>one account (tradeline) held by one consumer in one monthly archive</strong>, and every month has the same 84-column schema.</p>
-<p>Field definitions and value codes are provided in Equifax’s layout files:</p>
-<ul class="simple">
-<li><p><a class="reference internal" href="#LINK-TO-ADS-3.0"><span class="xref myst">Analytic Dataset Layout ADS 3.0</span></a> (describes the Athena and KLC Parquet data)</p></li>
-<li><p><a class="reference internal" href="#LINK-TO-ADS-1.1"><span class="xref myst">Analytic Dataset Layout ADS 1.1, Ver. 4</span></a> (describes the older 2021 CSV files)<a class="footnote-reference brackets" href="#notdelivered" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></li>
-</ul>
+<p>Field definitions and value codes for the Athena and KLC Parquet data are in Equifax’s data dictionary, <em>Analytic Dataset Layout ADS 3.0</em>.<a class="footnote-reference brackets" href="#notdelivered" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> Users with approved Equifax access can find it on KLC at:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">/</span><span class="n">kellogg</span><span class="o">/</span><span class="n">data</span><span class="o">/</span><span class="n">equifax</span><span class="o">/</span><span class="n">ADS_data_dictionary</span><span class="o">/</span><span class="n">ADS_3</span><span class="mf">.0</span><span class="o">.</span><span class="n">Layout</span><span class="o">-</span><span class="n">Master</span><span class="o">-</span><span class="n">Final</span><span class="o">.</span><span class="n">xlsx</span>
+</pre></div>
+</div>
 <section id="key-field-groups">
 <h3>Key Field Groups<a class="headerlink" href="#key-field-groups" title="Link to this heading">#</a></h3>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
@@ -653,7 +652,7 @@ kdcutils<span class="w"> </span>athena<span class="w"> </span>equifax<span class
 <tr class="row-even"><td><p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">zip_code</span></code>, <code class="docutils literal notranslate"><span class="pre">state</span></code></p></td>
 <td><p class="sd-card-text">varchar</p></td>
 <td><p class="sd-card-text">Current address</p></td>
-<td><p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">state</span></code> includes territories, military codes (AA, AE, AP), and a few blanks</p></td>
+<td><p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">state</span></code> includes territories, freely associated states, military codes (AA, AE, AP), and some missing values</p></td>
 </tr>
 <tr class="row-odd"><td><p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">consumer_age_archive</span></code></p></td>
 <td><p class="sd-card-text">bigint</p></td>
@@ -871,8 +870,9 @@ kdcutils<span class="w"> </span>athena<span class="w"> </span>equifax<span class
 <p><strong>Credit attributes contain exception codes.</strong> Values such as 98 or 9998 mean “no account of this type,” not a real count or age. Clean them before computing statistics; see the <a class="reference internal" href="#equifax-dictionary">Schema</a>.</p>
 <p><strong>Partition keys are unpadded strings in Athena.</strong> Filter with <code class="docutils literal notranslate"><span class="pre">WHERE</span> <span class="pre">year</span> <span class="pre">=</span> <span class="pre">'2008'</span> <span class="pre">AND</span> <span class="pre">month</span> <span class="pre">=</span> <span class="pre">'5'</span></code>. <code class="docutils literal notranslate"><span class="pre">month</span> <span class="pre">=</span> <span class="pre">'05'</span></code> matches nothing, and <code class="docutils literal notranslate"><span class="pre">year</span> <span class="pre">=</span> <span class="pre">2008</span></code> forces a cast that defeats partition pruning.</p>
 <p><strong>Dates are nanoseconds since 1970 in Athena.</strong> Convert with <code class="docutils literal notranslate"><span class="pre">CAST(from_unixtime(archive_date</span> <span class="pre">/</span> <span class="pre">1e9)</span> <span class="pre">AS</span> <span class="pre">date)</span></code>. <code class="docutils literal notranslate"><span class="pre">origination_date_open</span></code> is the exception: a <code class="docutils literal notranslate"><span class="pre">YYYYMM</span></code> string. DuckDB on KLC reads the same columns as ordinary dates, so no conversion is needed there.</p>
+<!-- TODO(KRS): Reconcile small_business_owner_flag start: Schema says "near zero before 2014", this note says January 2013. -->
 <p><strong>Some fields have limited coverage.</strong> <code class="docutils literal notranslate"><span class="pre">small_business_owner_flag</span></code> starts in January 2013. <code class="docutils literal notranslate"><span class="pre">date_reported</span></code> can lag the archive by a year or more, so some rows reflect stale lender reports.</p>
-<p><strong>Two Equifax deliveries exist.</strong> Athena and the KLC Parquet files come from a 2023 delivery (ADS 3.0). Older 2021 CSV files on KLC use an earlier layout (ADS 1.1) with fewer columns. Don’t mix them.</p>
+<p><strong>Athena and the KLC Parquet files hold the same data.</strong> The history from July 2005 was loaded in May 2023, and new months have been added monthly since.</p>
 </section>
 <section id="sample-queries">
 <span id="equifax-queries"></span><h2>Sample Queries<a class="headerlink" href="#sample-queries" title="Link to this heading">#</a></h2>
@@ -1240,123 +1240,22 @@ R</label><div class="sd-tab-content docutils">
 </div>
 <p>For linkage assistance, contact <a class="reference external" href="mailto:rs&#37;&#52;&#48;kellogg&#46;northwestern&#46;edu" target="_blank">rs<span>&#64;</span>kellogg<span>&#46;</span>northwestern<span>&#46;</span>edu <svg version="1.1" width="1.0em" height="1.0em" viewBox="0 0 16 16" aria-hidden="true" style="display: inline-block; vertical-align: middle; fill: currentColor;"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1Z"></path></svg></a>.</p>
 </section>
-<section id="citing-this-data">
-<h2>Citing This Data<a class="headerlink" href="#citing-this-data" title="Link to this heading">#</a></h2>
-<p><span style="color:red; font-weight:bold">[TO CONFIRM: acknowledgment required by the Equifax data use agreement]</span></p>
-</section>
-<section id="team-discussion-not-for-users">
-<h2><span style="color:red">Team Discussion (not for users)</span><a class="headerlink" href="#team-discussion-not-for-users" title="Link to this heading">#</a></h2>
-<p><span style="color:red">Remove this section before publishing. Findings from testing that may need action from the team or Equifax.</span></p>
-<p><strong>1. Four months are stored twice.</strong> Each has two revisions with identical row counts, in both Athena and the KLC files. Every other month has one revision.</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>Month</p></th>
-<th class="head"><p>Revisions</p></th>
-<th class="head"><p>Rows per copy</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>June 2012</p></td>
-<td><p>2022-03-28T19:28:38.123Z, 2023-05-19T15:09:48.104Z</p></td>
-<td><p>136,596,364</p></td>
-</tr>
-<tr class="row-odd"><td><p>July 2020</p></td>
-<td><p>2023-05-18T13:27:24.314Z, 2023-05-18T13:30:17.297Z</p></td>
-<td><p>133,427,842</p></td>
-</tr>
-<tr class="row-even"><td><p>September 2021</p></td>
-<td><p>2022-03-28T19:28:38.123Z, 2023-05-17T21:04:44.968Z</p></td>
-<td><p>132,322,469</p></td>
-</tr>
-<tr class="row-odd"><td><p>April 2022</p></td>
-<td><p>2022-06-27T18:00:26.792Z, 2023-05-17T20:35:48.687Z</p></td>
-<td><p>134,306,761</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>For April 2022, a fingerprint over seven columns (IDs, balance, status, VantageScore 3 and 4, income score) matched across both revisions, so the copies are identical. June 2012 and September 2021 have not been fingerprinted. The page currently tells users to keep the latest revision per month; if the duplicates are removed, that note and the revision filters in the sample queries can be simplified. To reproduce the list from KLC at no Athena cost:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
-<span class="n">FILES</span> <span class="o">=</span> <span class="s2">"/kellogg/data/equifax/parquet/equifax/year=*/month=*/*.parquet"</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">duckdb</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="sa">f</span><span class="s2">"""</span>
-<span class="s2">    SELECT CAST(regexp_extract(file_name, 'year=(</span><span class="se">\\</span><span class="s2">d+)', 1)  AS INTEGER) AS yr,</span>
-<span class="s2">           CAST(regexp_extract(file_name, 'month=(</span><span class="se">\\</span><span class="s2">d+)', 1) AS INTEGER) AS mo,</span>
-<span class="s2">           list(DISTINCT stats_min_value) AS revisions</span>
-<span class="s2">    FROM parquet_metadata('</span><span class="si">{</span><span class="n">FILES</span><span class="si">}</span><span class="s2">')</span>
-<span class="s2">    WHERE path_in_schema = 'revision'</span>
-<span class="s2">    GROUP BY 1, 2</span>
-<span class="s2">    HAVING COUNT(DISTINCT stats_min_value) &gt; 1</span>
-<span class="s2">    ORDER BY 1, 2</span>
-<span class="s2">"""</span><span class="p">)</span><span class="o">.</span><span class="n">df</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
-</pre></div>
-</div>
-<p><strong>2. About 5.7 million accounts disappear between April and May 2020.</strong> Using one revision per month, 2020 counts hold at 141–142 million through April, then drop and stay near 133 million:</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>Month</p></th>
-<th class="head"><p>Accounts</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>March 2020</p></td>
-<td><p>141,629,692</p></td>
-</tr>
-<tr class="row-odd"><td><p>April 2020</p></td>
-<td><p>140,475,158</p></td>
-</tr>
-<tr class="row-even"><td><p>May 2020</p></td>
-<td><p>134,803,341</p></td>
-</tr>
-<tr class="row-odd"><td><p>June 2020</p></td>
-<td><p>133,691,060</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The drop is concentrated in a few product categories (April → May): retail cards 27,659,884 → 24,700,457; bankcards 55,096,242 → 53,133,846; deferred student loans 6,581,896 → 4,689,290, while non-deferred student loans rose 11,153,209 → 12,937,760. The student loan shift may be reclassification under pandemic relief; the retail and bankcard drop is abrupt for real account closures. Worth asking Equifax whether reporting or sampling changed.</p>
-<p><strong>3. <code class="docutils literal notranslate"><span class="pre">new_origination_flag</span></code> marks accounts new to the archive, not new loans.</strong> Of 423,195 auto loans flagged in January 2019, by opening month:</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>Opened</p></th>
-<th class="head"><p>Loans</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>Dec 2018 – Jan 2019</p></td>
-<td><p>180,275</p></td>
-</tr>
-<tr class="row-odd"><td><p>Jul–Nov 2018</p></td>
-<td><p>62,360</p></td>
-</tr>
-<tr class="row-even"><td><p>Jan–Jun 2018</p></td>
-<td><p>2,435</p></td>
-</tr>
-<tr class="row-odd"><td><p>2015–2017</p></td>
-<td><p>109,003</p></td>
-</tr>
-<tr class="row-even"><td><p>Before 2015</p></td>
-<td><p>68,514</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The page now defines new loans by <code class="docutils literal notranslate"><span class="pre">origination_date_open</span></code> instead. The near-absence of January–June 2018 loans between larger groups on either side is unexplained.</p>
-<p><strong>4. Full population or sample?</strong> Monthly archives hold about 133–142 million accounts, and about 240,000 auto loans opened in December 2018 appear by March 2019. Both look small relative to all U.S. credit accounts and auto lending, suggesting a sample, but this is a rough comparison. Needs confirmation from the Equifax contract or contact.</p>
-<p><strong>5. Geographic scope is unverified.</strong> At a Glance says “United States, including territories and military addresses,” which no test has confirmed. To check, list the distinct <code class="docutils literal notranslate"><span class="pre">state</span></code> values in one month:</p>
-<div class="highlight-sql notranslate"><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">state</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">n_accounts</span>
-<span class="k">FROM</span><span class="w"> </span><span class="n">equifax</span><span class="p">.</span><span class="n">equifax</span>
-<span class="k">WHERE</span><span class="w"> </span><span class="k">year</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'2020'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">month</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'1'</span>
-<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">state</span>
-<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">state</span><span class="p">;</span>
-</pre></div>
-</div>
+<section id="publishing-results">
+<h2>Publishing Results<a class="headerlink" href="#publishing-results" title="Link to this heading">#</a></h2>
+<p>The Equifax data use agreement sets these rules for any work that uses this dataset:</p>
+<ul class="simple">
+<li><p><strong>Before publishing</strong>, send the work to <a class="reference external" href="mailto:rs&#37;&#52;&#48;kellogg&#46;northwestern&#46;edu" target="_blank">Kellogg Research Support <svg version="1.1" width="1.0em" height="1.0em" viewBox="0 0 16 16" aria-hidden="true" style="display: inline-block; vertical-align: middle; fill: currentColor;"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1Z"></path></svg></a>, who will share it with Equifax.</p></li>
+<li><p><strong>Publish aggregated results only.</strong> Do not publish individual-level records, individual VantageScores, or anything that could identify a consumer.</p></li>
+<li><p><strong>Do not name Equifax as the data source</strong> unless Equifax agrees in writing. No acknowledgment is required.</p></li>
+<li><p><strong>After publishing</strong>, share the published results with Equifax.</p></li>
+</ul>
 </section>
 </section>
 <hr class="footnotes docutils" />
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="notdelivered" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
-<p><code class="docutils literal notranslate"><span class="pre">transferred_sold_flag</span></code> and the FICO scores appear in the ADS 3.0 layout but are not in the data.</p>
+<p>These fields appear in the data dictionary but are not in the data: <code class="docutils literal notranslate"><span class="pre">transferred_sold_flag</span></code>; the FICO scores <code class="docutils literal notranslate"><span class="pre">fico_5</span></code>, <code class="docutils literal notranslate"><span class="pre">fico_9f</span></code>, <code class="docutils literal notranslate"><span class="pre">fico_10</span></code>, <code class="docutils literal notranslate"><span class="pre">fico_10t</span></code>, and <code class="docutils literal notranslate"><span class="pre">fico_ResilienceIndex</span></code>; and their origination versions <code class="docutils literal notranslate"><span class="pre">origination_Fico_5</span></code>, <code class="docutils literal notranslate"><span class="pre">origination_Fico_9f</span></code>, <code class="docutils literal notranslate"><span class="pre">origination_Fico_10</span></code>, and <code class="docutils literal notranslate"><span class="pre">originationFico_10_t</span></code>.</p>
 </aside>
 <aside class="footnote brackets" id="dates" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
@@ -1452,8 +1351,7 @@ R</label><div class="sd-tab-content docutils">
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#linking-to-other-datasets">Linking to Other Datasets</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#citing-this-data">Citing This Data</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#team-discussion-not-for-users"><span style="color:red">Team Discussion (not for users)</span></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#publishing-results">Publishing Results</a></li>
 </ul>
   </nav></div>
 

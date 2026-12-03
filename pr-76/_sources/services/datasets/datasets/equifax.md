@@ -6,10 +6,10 @@
 |---|---|
 | **Provider** | Equifax (Analytic Dataset, layout ADS 3.0) |
 | **Coverage** | Monthly archives, July 2005 – present |
-| **Geographic scope** | United States, including territories and military addresses |
-| **Update frequency** | Quarterly |
+| **Geographic scope** | 50 states, DC, the five inhabited U.S. territories, the three freely associated states, and military addresses (AA, AE, AP) |
+| **Update frequency** | Monthly |
 | **Unit of observation** | One account (tradeline) held by one consumer in one monthly archive |
-| **Size** | ~140–150 million rows per month; ~11 GB per month; ~2.5 TiB total |
+| **Size** | ~140–150 million rows per month; ~11 GB per month; ~2.75 TB total |
 | **Access platforms** | KLC, AWS Athena |
 | **Eligible users** | Guthrie Center for Real Estate Research affiliates |
 | **Questions** | [rs@kellogg.northwestern.edu](mailto:rs@kellogg.northwestern.edu) |
@@ -23,7 +23,9 @@ The Equifax Analytic Dataset is a monthly panel of consumer credit accounts. Sin
 - **Following accounts and consumers through time**: `trade_id` and `consumer_id` link records across monthly archives.
 - **Geographic variation**: ZIP code and state of the consumer's current address.
 
-**What it doesn't have:** names or street addresses, lender identities (only industry codes), interest rates, or measured income (`pim_score` and `consumer_income_score` are Equifax model estimates, not reported income). <span style="color:red; font-weight:bold">[TO CONFIRM: whether the panel is the full Equifax population or a sample]</span>
+**What it doesn't have:** names or street addresses, lender identities (only industry codes), interest rates, or measured income (`pim_score` and `consumer_income_score` are Equifax model estimates, not reported income).
+
+<!-- TODO(KRS): Confirm whether the panel is the full Equifax population or a sample (check the data use agreement or ask Equifax). If a sample, add a Sample row to At a Glance. -->
 
 ## Access
 
@@ -132,7 +134,7 @@ Note the quotes: in Athena, `year` and `month` are strings.
 
 Athena queries share a **5 TB daily scan budget** across all users of the `equifax` workgroup, including queries submitted through `kdcutils`. The whole table is about 2.75 TB, so a single query rarely exceeds the budget on its own; the limit is reached when one person runs several large queries in a day, or several people work at once. Once the budget is reached, new queries are blocked until it resets.
 
-Athena counts **data scanned**, not rows returned. A quick look like the example above is cheap: a plain `SELECT *` with `LIMIT 10` stops after 10 rows (about 2 MB scanned in testing). But once a query aggregates, sorts, or joins, `LIMIT` no longer helps, and `SELECT *` makes Athena read all 82 columns of every month the query touches. Two things keep scans small: filtering on `year` and `month`, and naming only the columns you need.
+Athena counts **data scanned**, not rows returned. A quick look like the example above is cheap: a plain `SELECT *` with `LIMIT 10` stops after 10 rows (about 2 MB scanned in testing). But once a query aggregates, sorts, or joins, `LIMIT` no longer helps, and `SELECT *` makes Athena read every column of every month the query touches. Two things keep scans small: filtering on `year` and `month`, and naming only the columns you need.
 
 1. **Test in the console.** Check that the fields you need exist and are populated, and run your query on one month with only the columns you need. The console shows data scanned as the query runs; multiply by the number of months to estimate the full query. For queries that link records across months, test on two months or one year instead. Runtime does not scale as neatly as scanning: joins and distinct counts slow down disproportionately as you add months.
 2. **Run the full query with `kdcutils` from KLC** when you want the results saved on KLC. Save your SQL to a `.sql` file and submit it. Each run adds about 30 seconds for submitting the query and downloading results, so use the console for quick exploratory queries. See the [kdcutils video](https://kellogg-shared.s3.us-east-2.amazonaws.com/videos/kdcutils.mp4).
@@ -153,10 +155,11 @@ This dataset contains sensitive consumer credit information. Do not share record
 
 In Athena, the Equifax data is a single table, `equifax.equifax`, partitioned by `year` and `month`. On KLC, the same data is stored as Parquet files under `/kellogg/data/equifax/parquet/equifax/year={YYYY}/month={M}/`, with many files per month. Each row is **one account (tradeline) held by one consumer in one monthly archive**, and every month has the same 84-column schema.
 
-Field definitions and value codes are provided in Equifax's layout files:
+Field definitions and value codes for the Athena and KLC Parquet data are in Equifax's data dictionary, *Analytic Dataset Layout ADS 3.0*.[^notdelivered] Users with approved Equifax access can find it on KLC at:
 
-- [Analytic Dataset Layout ADS 3.0](LINK-TO-ADS-3.0) (describes the Athena and KLC Parquet data)
-- [Analytic Dataset Layout ADS 1.1, Ver. 4](LINK-TO-ADS-1.1) (describes the older 2021 CSV files)[^notdelivered]
+```
+/kellogg/data/equifax/ADS_data_dictionary/ADS_3.0.Layout-Master-Final.xlsx
+```
 
 ### Key Field Groups
 
@@ -175,7 +178,7 @@ Field definitions and value codes are provided in Equifax's layout files:
 ::::{dropdown} Consumer (repeats on each account row)
 | Field | Type | Description | Notes |
 |---|---|---|---|
-| `zip_code`, `state` | varchar | Current address | `state` includes territories, military codes (AA, AE, AP), and a few blanks |
+| `zip_code`, `state` | varchar | Current address | `state` includes territories, freely associated states, military codes (AA, AE, AP), and some missing values |
 | `consumer_age_archive` | bigint | Age range at archive | Code 0–7, not years |
 | `deceased_consumer` | bigint | 1 = deceased | |
 | `vantage_score_3`, `vantage_score_4` | bigint | Credit risk scores | Valid 300–850; lower values are codes |
@@ -225,7 +228,7 @@ Field definitions and value codes are provided in Equifax's layout files:
 
 [^exceptions]: Many credit attributes reserve the top of their range for codes. In 2-digit fields: 99 = no data, 98 = no account of this type, 93–97 = indeterminate, 92 = at or above maximum. Ages and payment ratios (4 digits) use 9999, 9998, 9993–9997, and 9992; dollar totals (7 digits) use 9999999, 9999998, 9999993–9999997, and 9999992. For counts, Equifax recommends mapping "no account of this type" to zero; for ages and payment ratios, treat it as missing.
 
-[^notdelivered]: `transferred_sold_flag` and the FICO scores appear in the ADS 3.0 layout but are not in the data.
+[^notdelivered]: These fields appear in the data dictionary but are not in the data: `transferred_sold_flag`; the FICO scores `fico_5`, `fico_9f`, `fico_10`, `fico_10t`, and `fico_ResilienceIndex`; and their origination versions `origination_Fico_5`, `origination_Fico_9f`, `origination_Fico_10`, and `originationFico_10_t`.
 
 (equifax-notes)=
 ## Important Notes
@@ -260,9 +263,15 @@ In DuckDB, the sample queries set this up once as a view, so later queries need 
 
 **Dates are nanoseconds since 1970 in Athena.** Convert with `CAST(from_unixtime(archive_date / 1e9) AS date)`. `origination_date_open` is the exception: a `YYYYMM` string. DuckDB on KLC reads the same columns as ordinary dates, so no conversion is needed there.
 
+<!-- TODO(KRS): Reconcile small_business_owner_flag start: Schema says "near zero before 2014", this note says January 2013. -->
 **Some fields have limited coverage.** `small_business_owner_flag` starts in January 2013. `date_reported` can lag the archive by a year or more, so some rows reflect stale lender reports.
 
-**Two Equifax deliveries exist.** Athena and the KLC Parquet files come from a 2023 delivery (ADS 3.0). Older 2021 CSV files on KLC use an earlier layout (ADS 1.1) with fewer columns. Don't mix them.
+**Athena and the KLC Parquet files hold the same data.** The history from July 2005 was loaded in May 2023, and new months have been added monthly since.
+
+% KRS internal note (not for users; MyST % comments are not rendered, even in HTML source):
+% Older Equifax data is in /kellogg/data/equifax/parquet_old/ and is described by a different
+% data dictionary, /kellogg/data/equifax/ADS_data_dictionary/Analytic-Dataset-File-Layout-1.1-Ver-4.xlsx.
+% Deliberately not documented on this page to avoid confusion with the current ADS 3.0 data.
 
 (equifax-queries)=
 ## Sample Queries
@@ -634,7 +643,6 @@ dbDisconnect(con, shutdown = TRUE)
 
 ::::
 
-
 ## Linking to Other Datasets
 
 | Dataset | Linkage approach |
@@ -644,71 +652,11 @@ dbDisconnect(con, shutdown = TRUE)
 
 For linkage assistance, contact [rs@kellogg.northwestern.edu](mailto:rs@kellogg.northwestern.edu).
 
-## Citing This Data
+## Publishing Results
 
-<span style="color:red; font-weight:bold">[TO CONFIRM: acknowledgment required by the Equifax data use agreement]</span>
+The Equifax data use agreement sets these rules for any work that uses this dataset:
 
-## <span style="color:red">Team Discussion (not for users)</span>
-
-<span style="color:red">Remove this section before publishing. Findings from testing that may need action from the team or Equifax.</span>
-
-**1. Four months are stored twice.** Each has two revisions with identical row counts, in both Athena and the KLC files. Every other month has one revision.
-
-| Month | Revisions | Rows per copy |
-|---|---|---|
-| June 2012 | 2022-03-28T19:28:38.123Z, 2023-05-19T15:09:48.104Z | 136,596,364 |
-| July 2020 | 2023-05-18T13:27:24.314Z, 2023-05-18T13:30:17.297Z | 133,427,842 |
-| September 2021 | 2022-03-28T19:28:38.123Z, 2023-05-17T21:04:44.968Z | 132,322,469 |
-| April 2022 | 2022-06-27T18:00:26.792Z, 2023-05-17T20:35:48.687Z | 134,306,761 |
-
-For April 2022, a fingerprint over seven columns (IDs, balance, status, VantageScore 3 and 4, income score) matched across both revisions, so the copies are identical. June 2012 and September 2021 have not been fingerprinted. The page currently tells users to keep the latest revision per month; if the duplicates are removed, that note and the revision filters in the sample queries can be simplified. To reproduce the list from KLC at no Athena cost:
-
-```python
-import duckdb
-FILES = "/kellogg/data/equifax/parquet/equifax/year=*/month=*/*.parquet"
-print(duckdb.sql(f"""
-    SELECT CAST(regexp_extract(file_name, 'year=(\\d+)', 1)  AS INTEGER) AS yr,
-           CAST(regexp_extract(file_name, 'month=(\\d+)', 1) AS INTEGER) AS mo,
-           list(DISTINCT stats_min_value) AS revisions
-    FROM parquet_metadata('{FILES}')
-    WHERE path_in_schema = 'revision'
-    GROUP BY 1, 2
-    HAVING COUNT(DISTINCT stats_min_value) > 1
-    ORDER BY 1, 2
-""").df().to_string())
-```
-
-**2. About 5.7 million accounts disappear between April and May 2020.** Using one revision per month, 2020 counts hold at 141–142 million through April, then drop and stay near 133 million:
-
-| Month | Accounts |
-|---|---|
-| March 2020 | 141,629,692 |
-| April 2020 | 140,475,158 |
-| May 2020 | 134,803,341 |
-| June 2020 | 133,691,060 |
-
-The drop is concentrated in a few product categories (April → May): retail cards 27,659,884 → 24,700,457; bankcards 55,096,242 → 53,133,846; deferred student loans 6,581,896 → 4,689,290, while non-deferred student loans rose 11,153,209 → 12,937,760. The student loan shift may be reclassification under pandemic relief; the retail and bankcard drop is abrupt for real account closures. Worth asking Equifax whether reporting or sampling changed.
-
-**3. `new_origination_flag` marks accounts new to the archive, not new loans.** Of 423,195 auto loans flagged in January 2019, by opening month:
-
-| Opened | Loans |
-|---|---|
-| Dec 2018 – Jan 2019 | 180,275 |
-| Jul–Nov 2018 | 62,360 |
-| Jan–Jun 2018 | 2,435 |
-| 2015–2017 | 109,003 |
-| Before 2015 | 68,514 |
-
-The page now defines new loans by `origination_date_open` instead. The near-absence of January–June 2018 loans between larger groups on either side is unexplained.
-
-**4. Full population or sample?** Monthly archives hold about 133–142 million accounts, and about 240,000 auto loans opened in December 2018 appear by March 2019. Both look small relative to all U.S. credit accounts and auto lending, suggesting a sample, but this is a rough comparison. Needs confirmation from the Equifax contract or contact.
-
-**5. Geographic scope is unverified.** At a Glance says "United States, including territories and military addresses," which no test has confirmed. To check, list the distinct `state` values in one month:
-
-```sql
-SELECT state, COUNT(*) AS n_accounts
-FROM equifax.equifax
-WHERE year = '2020' AND month = '1'
-GROUP BY state
-ORDER BY state;
-```
+- **Before publishing**, send the work to [Kellogg Research Support](mailto:rs@kellogg.northwestern.edu), who will share it with Equifax.
+- **Publish aggregated results only.** Do not publish individual-level records, individual VantageScores, or anything that could identify a consumer.
+- **Do not name Equifax as the data source** unless Equifax agrees in writing. No acknowledgment is required.
+- **After publishing**, share the published results with Equifax.
